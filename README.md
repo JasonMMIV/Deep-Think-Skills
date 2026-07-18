@@ -1,211 +1,214 @@
 # Deep Think Skills
 
-這個專案提供兩個 opencode skills，用於在需要深度推理的任務上，強制 agent 執行多輪嚴謹思考後再產出答案:
+> English | [中文](README.zh-TW.md)
 
-- **deep-coding** — 軟體工程任務的深度推理
-- **deep-think** — 研究與分析任務的深度推理
+This project provides two opencode skills that force the agent to perform multi-round rigorous reasoning before producing any answer on tasks that genuinely need depth:
 
-兩者都是「meta-skill」—— 治理 agent **如何思考**，而非產出特定檔案類型。
+- **deep-coding** — deep reasoning for software engineering tasks
+- **deep-think** — deep reasoning for research and analysis tasks
+
+Both are "meta-skills" — they govern **how the agent thinks**, not what file types it produces.
 
 ---
 
-## 兩個 Skill 的目的
+## Purpose of the Two Skills
 
 ### `deep-coding`
 
-針對軟體工程任務(修 bug、實作功能、重構、API/系統設計、技術選型、效能優化)，在動手改 code 前先執行:
+For software engineering tasks (bug fixes, feature implementation, refactoring, API/system design, technology selection, performance optimization), run the following before touching code:
 
-1. **Frame & Decompose** — 重新陳述需求、讀受影響的檔案與測試、驗證對 framework/API 行為的假設、拆解子問題
-2. **Deepen & Challenge** — 套用 8 個 lens(5 Core: correctness/edge cases、side effects、error handling、observability、test coverage;3 Situational: security、performance、backward compatibility)，挑選真正相關的套用
-3. **Reflect & Consolidate** — 記錄這輪真正學到什麼、剩餘邏輯薄弱處、信念校準
-4. **Decision** — Continue 或 STOP，直到 STOP 條件多項成立才產出 code change
+1. **Frame & Decompose** — restate the requirement, read affected files and tests, verify assumptions about framework/API behavior, break the problem into sub-questions
+2. **Deepen & Challenge** — apply the most relevant of 8 lenses (5 Core: correctness/edge cases, side effects, error handling, observability, test coverage; 3 Situational: security, performance, backward compatibility)
+3. **Reflect & Consolidate** — record what genuinely shifted this round, where reasoning is still fragile, belief calibration
+4. **Decision** — Continue or STOP, only producing the code change when multiple STOP criteria hold
 
-**Red lines**：不假造反方論點、不把推測當事實、不假設未驗證的 library 行為、不宣稱未實際驗證的改動「work」。
+**Red lines**: never fabricate counterarguments, never present speculation as fact, never assume unverified library behavior, never claim an unverified change "works".
 
 ### `deep-think`
 
-針對分析、研究、寫作任務(研究、調查、評估、比較、規劃、診斷、策略、評論、綜合、解釋、報告/essay/memo)，在給出答案前先執行:
+For analysis, research, and writing tasks (research, investigation, evaluation, comparison, planning, diagnosis, strategy, critique, synthesis, explanation, reports/essays/memos), run the following before answering:
 
-1. **First Principles Frame & Decompose** — 找出基本原理、重新陳述問題、辨識任務型別、拆解子問題、提出工作假設
-2. **Deepen & Challenge** — 套用 7 個 lens(adversarial、causal/structural、comparative、temporal、stakeholder、analogical、boundary-condition)，挑選最相關的套用
-3. **Reflect & Consolidate** — 同 deep-coding
-4. **Decision** — Continue 或 STOP，直到 STOP 條件多項成立才產出答案
+1. **First Principles Frame & Decompose** — identify fundamental principles, restate the question, identify task type, break into sub-questions, produce a working hypothesis
+2. **Deepen & Challenge** — apply the most relevant of 7 lenses (adversarial, causal/structural, comparative, temporal, stakeholder, analogical, boundary-condition)
+3. **Reflect & Consolidate** — same as deep-coding
+4. **Decision** — Continue or STOP, only producing the answer when multiple STOP criteria hold
 
-**Red lines**：不假造反方論點、不把推測當事實。
-
----
-
-## 使用時機
-
-這兩個 skill **不應該在每個任務都觸發** —— 它們是為真正需要深度推理的場景設計的。預設 off，只在使用者明示時才載入。
-
-### 適合 `deep-coding`
-
-- 修一個你不熟悉 codebase 的 tricky bug
-- 設計新 API、新系統、schema 變更、migration 路徑
-- Multi-file 重構、跨模組改動
-- Security-sensitive 的改動(auth、input handling、data boundary)
-- 需要評估多種設計方案的權衡
-- 對 framework 行為不確定，需要驗證假設
-
-### 不適合 `deep-coding`(直接做就好)
-
-- 一行 typo 修正
-- 已知 pattern 的 boilerplate
-- 你已經很熟、沒有未知假設的小改動
-
-### 適合 `deep-think`
-
-- 多個合理答案相互競爭的研究問題
-- 評估/比較多個選項並給建議
-- 戰略、規劃、架構層面的決策
-- 症狀模糊、需要 root cause 推理的診斷
-- 涉及多方 stakeholder、長期後果的問題
-
-### 不適合 `deep-think`(直接答就好)
-
-- 事實查詢帶明確答案
-- 簡單解釋
-- 你已經有定見且不需要嚴謹論證
+**Red lines**: never fabricate counterarguments, never present speculation as fact.
 
 ---
 
-## 命名與觸發對照
+## When to Use
 
-|               | Coding 變體                        | Research 變體              |
-| ------------- | -------------------------------- | ------------------------ |
-| Skill name    | `deep-coding`                    | `deep-think`             |
-| 觸發關鍵詞         | "deep coding"                    | "deep think"             |
-| Slash command | `/deep-coding <task>`            | `/deep-think <question>` |
-| 適用 host       | opencode(及 Claude-compatible 路徑) | 同左                       |
+These skills **should not trigger on every task** — they are designed for scenarios that genuinely need deep reasoning. Off by default; loaded only when the user explicitly invokes.
+
+### Suitable for `deep-coding`
+
+- Fixing a tricky bug in an unfamiliar codebase
+- Designing new APIs, systems, schema changes, migration paths
+- Multi-file refactors, cross-module changes
+- Security-sensitive changes (auth, input handling, data boundaries)
+- Weighing multiple design options
+- Cases where framework behavior is uncertain and assumptions need verification
+
+### Not suitable for `deep-coding` (just do it)
+
+- One-line typo fixes
+- Boilerplate following known patterns
+- Small changes in code you know well, with no unknown assumptions
+
+### Suitable for `deep-think`
+
+- Research questions where multiple reasonable answers compete
+- Evaluating/comparing options and giving a recommendation
+- Strategic, planning, or architectural decisions
+- Diagnosing vague symptoms requiring root-cause reasoning
+- Problems involving multiple stakeholders or long-term consequences
+
+### Not suitable for `deep-think` (just answer)
+
+- Factual lookups with clear answers
+- Simple explanations
+- Cases where you already have a firm view and don't need rigorous argument
 
 ---
 
-## 安裝方法
+## Naming and Trigger Reference
 
-### 前置條件
+|               | Coding variant                       | Research variant         |
+| ------------- | ------------------------------------ | ------------------------ |
+| Skill name    | `deep-coding`                        | `deep-think`             |
+| Trigger keyword | "deep coding"                      | "deep think"             |
+| Slash command | `/deep-coding <task>`               | `/deep-think <question>` |
+| Supported host | opencode (and Claude-compatible paths) | same                     |
 
-- 已安裝 opencode
-- 工作目錄內已備妥這些檔案:
+---
+
+## Installation
+
+### Prerequisites
+
+- opencode installed
+- These files in the working directory:
   - `deep-coding/SKILL.md`
   - `deep-think/SKILL.md`
   - `commands/deep-coding.md`
   - `commands/deep-think.md`
 
-### 安裝範圍一:全域(所有專案可用)
+### Scope 1: Global (available in all projects)
 
-全域安裝後，這兩個 skill 與 slash command 會在你所有 opencode session 都可用，不論所在專案。
+After global install, these two skills and slash commands will be available in every opencode session, regardless of the project.
 
-opencode 官方支援多個全域 discovery 路徑，**任選其一即可**(放多個路徑會造成內容重複與漂移風險，不建議)。skill 路徑與對應的 command 路徑如下:
+opencode supports several global discovery paths — **pick one** (placing files in multiple paths causes duplication and drift risk, not recommended). Skill paths and their corresponding command paths:
 
-| 路徑類型        | Skill 放這                                                | Command 放這                                          |
-| ----------- | ------------------------------------------------------- | --------------------------------------------------- |
-| opencode 專屬 | `%USERPROFILE%\.config\opencode\skills\<name>\SKILL.md` | `%USERPROFILE%\.config\opencode\commands\<name>.md` |
-| Claude 兼容   | `%USERPROFILE%\.claude\skills\<name>\SKILL.md`          | `%USERPROFILE%\.claude\commands\<name>.md`          |
-| Agent 兼容    | `%USERPROFILE%\.agents\skills\<name>\SKILL.md`          | `%USERPROFILE%\.agents\commands\<name>.md`          |
+| Path type         | Skill goes here                                                 | Command goes here                                    |
+| ----------------- | --------------------------------------------------------------- | ---------------------------------------------------- |
+| opencode native   | `%USERPROFILE%\.config\opencode\skills\<name>\SKILL.md`         | `%USERPROFILE%\.config\opencode\commands\<name>.md`  |
+| Claude-compatible | `%USERPROFILE%\.claude\skills\<name>\SKILL.md`                  | `%USERPROFILE%\.claude\commands\<name>.md`           |
+| Agent-compatible  | `%USERPROFILE%\.agents\skills\<name>\SKILL.md`                  | `%USERPROFILE%\.agents\commands\<name>.md`           |
 
-Windows 上 `%USERPROFILE%` 通常就是 `C:\Users\<你的使用者名稱>`。
+On Windows, `%USERPROFILE%` is typically `C:\Users\<your-username>`.
 
-選哪個的考量:
+Which one to choose:
 
-- 想跨 agent 兼容性最大化 → 用 `.agents\`(opencode 確定讀;其他 host 是否也讀需個別查證)
-- 只用 opencode，想要 opencode 專屬路徑 → 用 `.config\opencode\`
-- 同時用 Claude Code，想跟它共用 → 用 `.claude\`
+- Maximize cross-agent compatibility → use `.agents\` (opencode definitely reads it; whether other hosts read it must be verified per host)
+- Using only opencode, prefer the opencode-native path → use `.config\opencode\`
+- Also using Claude Code and want to share → use `.claude\`
 
-安裝步驟:
+Install steps:
 
-1. 從上表選一個路徑類型，找到對應的目錄。若該目錄還不存在，先建立 `skills` 與 `commands` 兩個子資料夾。
-2. 把工作目錄裡的整包 skill 仿造原結構放進去:
-   - `deep-coding\SKILL.md` → `<選定路徑>\skills\deep-coding\SKILL.md`
-   - `deep-think\SKILL.md` → `<選定路徑>\skills\deep-think\SKILL.md`
-   - `commands\deep-coding.md` → `<選定路徑>\commands\deep-coding.md`
-   - `commands\deep-think.md` → `<選定路徑>\commands\deep-think.md`
-3. 注意 skill 必須放在以 skill 名稱命名的資料夾裡(`skills\deep-coding\SKILL.md`)，不能直接把 `SKILL.md` 丟在 `skills\` 根目錄，否則 opencode 不會發現。
-4. 完成後重啟 opencode(或開新 session)，到任何專案用 `/` 叫出命令列表，應該能看到 `deep-coding` 與 `deep-think`。
+1. Pick a path type from the table and locate the corresponding directory. If it doesn't exist, create `skills` and `commands` subfolders.
+2. Place the skill bundle from the working directory there, preserving the structure:
+   - `deep-coding\SKILL.md` → `<chosen path>\skills\deep-coding\SKILL.md`
+   - `deep-think\SKILL.md` → `<chosen path>\skills\deep-think\SKILL.md`
+   - `commands\deep-coding.md` → `<chosen path>\commands\deep-coding.md`
+   - `commands\deep-think.md` → `<chosen path>\commands\deep-think.md`
+3. Note: a skill must live in a folder named after the skill (`skills\deep-coding\SKILL.md`). Dropping `SKILL.md` directly into the `skills\` root will not be discovered by opencode.
+4. Restart opencode (or open a new session). In any project, type `/` to bring up the command list — you should see `deep-coding` and `deep-think`.
 
-### 安裝範圍二:專案範圍(僅該專案可用)
+### Scope 2: Project (available only in that project)
 
-只讓特定專案使用這兩個 skill。適合不想污染全域、或想讓不同專案用不同觸發設定的情況。
+Restrict these skills to a single project. Useful when you don't want to pollute the global scope, or want different trigger settings per project.
 
-opencode 在專案層也支援多個 discovery 路徑，**任選其一**即可:
+opencode also supports multiple discovery paths at the project level — **pick one**:
 
-| 路徑類型        | Skill 放這                                | Command 放這                          |
-| ----------- | --------------------------------------- | ----------------------------------- |
-| opencode 專屬 | `<專案>\.opencode\skills\<name>\SKILL.md` | `<專案>\.opencode\commands\<name>.md` |
-| Claude 兼容   | `<專案>\.claude\skills\<name>\SKILL.md`   | `<專案>\.claude\commands\<name>.md`   |
-| Agent 兼容    | `<專案>\.agents\skills\<name>\SKILL.md`   | `<專案>\.agents\commands\<name>.md`   |
+| Path type         | Skill goes here                                          | Command goes here                                    |
+| ----------------- | -------------------------------------------------------- | ---------------------------------------------------- |
+| opencode native   | `<project>\.opencode\skills\<name>\SKILL.md`             | `<project>\.opencode\commands\<name>.md`            |
+| Claude-compatible | `<project>\.claude\skills\<name>\SKILL.md`               | `<project>\.claude\commands\<name>.md`               |
+| Agent-compatible  | `<project>\.agents\skills\<name>\SKILL.md`              | `<project>\.agents\commands\<name>.md`               |
 
-選擇考量同全域:跨 agent 兼容選 `.agents\`，只用 opencode 選 `.opencode\`，跟 Claude Code 共用選 `.claude\`。
+Selection criteria are the same as for global: cross-agent compatibility picks `.agents\`, opencode-only picks `.opencode\`, sharing with Claude Code picks `.claude\`.
 
-安裝步驟:
+Install steps:
 
-1. 進到你的專案根目錄，從上表選一個路徑類型。
-2. 在專案根目錄下建立對應的資料夾(如 `.opencode\`)，裡面再建立 `skills` 與 `commands` 兩個子資料夾(若還沒有的話)。
-3. 把工作目錄的檔案放進去，結構與全域相同:
-   - `deep-coding\SKILL.md` → `<專案>\<選定>\skills\deep-coding\SKILL.md`
-   - `deep-think\SKILL.md` → `<專案>\<選定>\skills\deep-think\SKILL.md`
-   - `commands\deep-coding.md` → `<專案>\<選定>\commands\deep-coding.md`
-   - `commands\deep-think.md` → `<專案>\<選定>\commands\deep-think.md`
-4. opencode 會從當前工作目錄往上搜尋到 git worktree 根，自動發現專案層級的 skill 與 command。
-5. 如果專案本身是 git repo，可把該資料夾加入版控讓團隊共用；否則加進 `.gitignore` 只留在本機。
+1. Go to your project root and pick a path type from the table.
+2. Create the corresponding folder under the project root (e.g., `.opencode\`), then create `skills` and `commands` subfolders inside it (if not already present).
+3. Place the files from the working directory there, same structure as global:
+   - `deep-coding\SKILL.md` → `<project>\<chosen>\skills\deep-coding\SKILL.md`
+   - `deep-think\SKILL.md` → `<project>\<chosen>\skills\deep-think\SKILL.md`
+   - `commands\deep-coding.md` → `<project>\<chosen>\commands\deep-coding.md`
+   - `commands\deep-think.md` → `<project>\<chosen>\commands\deep-think.md`
+4. opencode searches from the current working directory up to the git worktree root, auto-discovering project-level skills and commands.
+5. If the project is a git repo, you can commit this folder to share it with the team; otherwise add it to `.gitignore` to keep it local.
 
-### 驗證安裝
+### Verify the install
 
-1. 啟動 opencode
-2. 在 TUI 輸入 `/` —— 應該看到 `deep-coding` 與 `deep-think` 出現在命令清單
-3. 或輸入 `/help` 確認兩個 skill 出現在可用 skills 列表
-
----
-
-## 使用方法
-
-### 方式一:Slash Command(推薦)
-
-在 opencode TUI 直接輸入:
-
-```
-/deep-coding 修 auth 模組的 token refresh race condition
-```
-
-或:
-
-```
-/deep-think 評估從 Redux 遷移到 Zustand 的取捨
-```
-
-`<task>` 或 `<question>` 會被替換進 prompt template，opencode 會展開為「載入對應 skill 並執行其完整 multi-round protocol」的指令送給 agent。
-
-### 方式二:訊息中明示關鍵詞
-
-在一般對話訊息中明確包含觸發詞，agent 會基於 skill description gating 自動載入:
-
-> 「deep coding 一下這個 PR 的 race condition」
-
-或:
-
-> 「deep think 一下我們該不該把 monolith 拆 microservice」
-
-關鍵詞可在訊息任何位置出現;agent 辨識到 "deep coding" 或 "deep think" 後載入對應 skill。
-
-### 不會觸發的情況
-
-- 訊息完全沒出現 "deep coding" 或 "deep think"
-- 出現近似但非觸發詞，例如「deep code」(不是 coding)、「deep thinking」(不是 think)
-- 沒用 slash command 且關鍵詞未出現
-
-這是 A 模式 gating 的刻意設計 —— 預設 off，使用者沒明示就不介入 agent 常規流程，避免在日常任務上浪費 token 與打擾節奏。
+1. Launch opencode
+2. Type `/` in the TUI — you should see `deep-coding` and `deep-think` in the command list
+3. Or run `/help` to confirm both skills appear in the available skills list
 
 ---
 
-## 檔案清單
+## Usage
+
+### Option 1: Slash command (recommended)
+
+In the opencode TUI, type:
+
+```
+/deep-coding fix the token refresh race condition in the auth module
+```
+
+or:
+
+```
+/deep-think weigh migrating from Redux to Zustand
+```
+
+`<task>` or `<question>` is substituted into the prompt template, and opencode expands it into an instruction to "load the corresponding skill and run its full multi-round protocol" before sending it to the agent.
+
+### Option 2: Explicit keyword in a message
+
+Include the trigger keyword explicitly in a normal conversation message; the agent will load the skill based on the description gating:
+
+> "deep coding the race condition in this PR"
+
+or:
+
+> "deep think whether we should split the monolith into microservices"
+
+The keyword can appear anywhere in the message; once the agent detects "deep coding" or "deep think", it loads the corresponding skill.
+
+### Cases that will NOT trigger
+
+- The message contains neither "deep coding" nor "deep think"
+- A near-trigger word appears, e.g. "deep code" (not coding), "deep thinking" (not think)
+- No slash command used and no keyword present
+
+This is the deliberate design of A-mode gating — off by default. When the user doesn't explicitly invoke, the agent's normal flow is not interrupted, avoiding wasted tokens and disrupted rhythm on routine tasks.
+
+---
+
+## File Listing
 
 ```
 Deep Think/
-├── README.md                  # 本檔
+├── README.md                  # English docs (links to Chinese)
+├── README.zh-TW.md            # Chinese docs
 ├── deep-coding/
-│   └── SKILL.md               # skill 本體(name=deep-coding)
+│   └── SKILL.md               # the skill itself (name=deep-coding)
 ├── deep-think/
-│   └── SKILL.md               # skill 本體(name=deep-think)
+│   └── SKILL.md               # the skill itself (name=deep-think)
 └── commands/
     ├── deep-coding.md         # /deep-coding slash command
     └── deep-think.md          # /deep-think slash command
